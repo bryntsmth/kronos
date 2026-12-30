@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoLink — Connect timelines by place & time</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; }
+    #map { height: 100%; min-height: 320px; border-radius: 12px; }
+    .leaflet-container { background: #0f172a; }
+    .post-card:hover { transform: translateY(-2px); }
+    .match-highlight { animation: pulse 2s infinite; }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(59, 130, 246, 0); }
+    }
+    .platform-x { background: #000; }
+    .platform-ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+    .platform-fb { background: #1877f2; }
+    .platform-tt { background: #010101; }
+    .platform-li { background: #0a66c2; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    // ========== MOCK DATA ==========
+    const PLATFORMS = {
+      x: { name: "X", color: "platform-x", icon: "𝕏" },
+      ig: { name: "Instagram", color: "platform-ig", icon: "📷" },
+      fb: { name: "Facebook", color: "platform-fb", icon: "f" },
+      tt: { name: "TikTok", color: "platform-tt", icon: "♪" },
+      li: { name: "LinkedIn", color: "platform-li", icon: "in" }
+    };
+
+    // Realistic mock posts with geo + activity
+    const MOCK_POSTS = [
+      // You (Bryant)
+      { id: "u1", userId: "you", userName: "Bryant Smith", handle: "@BryantSmit7qdp", platform: "x",
+        text: "Coffee + deep work session at the usual spot. Building ChronoLink 🔥", 
+        timestamp: "2026-12-30T09:15:00", lat: 41.982, lng: -76.872, place: "Columbia Cross Roads, PA",
+        activity: ["coffee", "work", "coding"], likes: 12 },
+      { id: "u2", userId: "you", userName: "Bryant Smith", handle: "@BryantSmit7qdp", platform: "ig",
+        text: "Morning light through the window. Perfect for focus.", 
+        timestamp: "2026-12-30T08:42:00", lat: 41.981, lng: -76.871, place: "Home office area",
+        activity: ["morning", "focus"], likes: 34 },
+      { id: "u3", userId: "you", userName: "Bryant Smith", handle: "@BryantSmit7qdp", platform: "li",
+        text: "Excited to share the early prototype of ChronoLink — connecting people through shared moments in space and time.", 
+        timestamp: "2026-12-29T16:20:00", lat: 41.980, lng: -76.870, place: "Columbia Cross Roads",
+        activity: ["work", "networking"], likes: 89 },
+
+      // Nearby people overlapping
+      { id: "p1", userId: "alex", userName: "Alex Rivera", handle: "@alexr_dev", platform: "x",
+        text: "Same coffee shop, different laptop. Debugging a tricky state issue. Anyone else here grinding?", 
+        timestamp: "2026-12-30T09:22:00", lat: 41.9825, lng: -76.8718, place: "Columbia Cross Roads Café",
+        activity: ["coffee", "work", "coding"], likes: 7 },
+      { id: "p2", userId: "sam", userName: "Sam Chen", handle: "@samchen.io", platform: "ig",
+        text: "Quiet morning session. The new espresso is solid.", 
+        timestamp: "2026-12-30T09:05:00", lat: 41.9818, lng: -76.8722, place: "Local café",
+        activity: ["coffee", "morning"], likes: 45 },
+      { id: "p3", userId: "jordan", userName: "Jordan Lee", handle: "@jordanbuilds", platform: "tt",
+        text: "POV: You finally ship the feature you've been stuck on for 3 days 🚀", 
+        timestamp: "2026-12-30T10:10:00", lat: 41.983, lng: -76.870, place: "Co-working nearby",
+        activity: ["coding", "work", "celebration"], likes: 210 },
+      { id: "p4", userId: "maya", userName: "Maya Patel", handle: "@mayap", platform: "fb",
+        text: "Walking the trail after a long coding session. Fresh air hits different.", 
+        timestamp: "2026-12-29T17:45:00", lat: 41.978, lng: -76.875, place: "Nearby trail",
+        activity: ["walk", "nature", "afterwork"], likes: 28 },
+      { id: "p5", userId: "chris", userName: "Chris Thompson", handle: "@cthompson", platform: "x",
+        text: "Late night design review. Shipping tomorrow.", 
+        timestamp: "2026-12-29T23:10:00", lat: 41.979, lng: -76.869, place: "Columbia area",
+        activity: ["design", "work", "late"], likes: 15 },
+      { id: "p6", userId: "alex", userName: "Alex Rivera", handle: "@alexr_dev", platform: "li",
+        text: "Looking for local builders interested in location-aware social experiments. DM me.", 
+        timestamp: "2026-12-28T14:00:00", lat: 41.982, lng: -76.872, place: "Columbia Cross Roads",
+        activity: ["networking", "work"], likes: 42 },
+      { id: "p7", userId: "taylor", userName: "Taylor Brooks", handle: "@taylorb", platform: "ig",
+        text: "Sunday hike + podcast. Reset mode activated.", 
+        timestamp: "2026-12-28T11:30:00", lat: 41.975, lng: -76.880, place: "State park trail",
+        activity: ["hike", "nature", "podcast"], likes: 67 },
+      { id: "p8", userId: "you", userName: "Bryant Smith", handle: "@BryantSmit7qdp", platform: "x",
+        text: "Weekend walk to clear the head before the next sprint.", 
+        timestamp: "2026-12-28T12:15:00", lat: 41.976, lng: -76.879, place: "State park trail",
+        activity: ["walk", "nature"], likes: 9 },
+    ];
+
+    // Haversine distance in meters
+    function distanceMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng/2)**2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    function timeDiffMinutes(t1, t2) {
+      return Math.abs(new Date(t1) - new Date(t2)) / 60000;
+    }
+
+    function activityOverlap(a1, a2) {
+      const set = new Set(a1);
+      return a2.filter(x => set.has(x)).length;
+    }
+
+    // Find matches for a given post
+    function findMatches(post, allPosts, maxDist = 800, maxTimeMin = 90) {
+      return allPosts
+        .filter(p => p.id !== post.id && p.userId !== post.userId)
+        .map(p => {
+          const dist = distanceMeters(post.lat, post.lng, p.lat, p.lng);
+          const mins = timeDiffMinutes(post.timestamp, p.timestamp);
+          const actScore = activityOverlap(post.activity, p.activity);
+          const score = (maxDist - dist) / maxDist * 40 + (maxTimeMin - mins) / maxTimeMin * 40 + actScore * 20;
+          return { post: p, dist: Math.round(dist), mins: Math.round(mins), actScore, score };
+        })
+        .filter(m => m.dist <= maxDist && m.mins <= maxTimeMin && m.score > 20)
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function formatTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString(undefined, { 
+        month: "short", day: "numeric", hour: "numeric", minute: "2-digit" 
+      });
+    }
+
+    function PlatformBadge({ platform }) {
+      const p = PLATFORMS[platform];
+      return (
+        <span className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-xs font-bold text-white ${p.color}`}>
+          {p.icon}
+        </span>
+      );
+    }
+
+    // ========== COMPONENTS ==========
+    function PostCard({ post, isYou, onSelect, selected, matches }) {
+      return (
+        <div 
+          onClick={() => onSelect(post)}
+          className={`post-card cursor-pointer bg-slate-900 border rounded-xl p-4 transition-all duration-200
+            ${selected ? "border-blue-500 ring-2 ring-blue-500/30" : "border-slate-800 hover:border-slate-600"}
+            ${matches && matches.length ? "match-highlight" : ""}`}
+        >
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center text-sm font-bold shrink-0">
+              {post.userName.split(" ").map(n => n[0]).join("").slice(0,2)}
+            </div>
+            <div className="flex-1 min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="font-semibold text-sm">{post.userName}</span>
+                <span className="text-slate-500 text-xs">{post.handle}</span>
+                <PlatformBadge platform={post.platform} />
+                {isYou && <span className="text-xs bg-blue-600/30 text-blue-300 px-1.5 py-0.5 rounded">You</span>}
+              </div>
+              <p className="text-sm mt-1 text-slate-200 leading-relaxed">{post.text}</p>
+              <div className="flex items-center gap-3 mt-2 text-xs text-slate-500">
+                <span>{formatTime(post.timestamp)}</span>
+                <span>📍 {post.place}</span>
+                <span>♥ {post.likes}</span>
+              </div>
+              <div className="flex flex-wrap gap-1 mt-2">
+                {post.activity.map(a => (
+                  <span key={a} className="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">#{a}</span>
+                ))}
+              </div>
+              {matches && matches.length > 0 && (
+                <div className="mt-2 text-xs text-blue-400">
+                  🔗 {matches.length} nearby overlap{matches.length > 1 ? "s" : ""} found
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function MatchPanel({ selected, matches, onSelectMatch }) {
+      if (!selected) {
+        return (
+          <div className="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-slate-500">
+            <div className="text-4xl mb-3">🗺️</div>
+            <p className="text-sm">Select a post to see people who were nearby at a similar time doing related things.</p>
+          </div>
+        );
+      }
+      return (
+        <div className="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden">
+          <div className="px-4 py-3 border-b border-slate-800 bg-slate-900/80">
+            <h3 className="font-semibold text-sm">Overlaps for this moment</h3>
+            <p className="text-xs text-slate-500 mt-0.5">Within ~800m and 90 minutes · matching activities boost score</p>
+          </div>
+          <div className="p-3 space-y-2 max-h-80 overflow-y-auto">
+            {matches.length === 0 ? (
+              <p className="text-sm text-slate-500 p-3">No strong overlaps found for this post.</p>
+            ) : matches.map(m => (
+              <div 
+                key={m.post.id}
+                onClick={() => onSelectMatch(m.post)}
+                className="flex gap-3 p-3 rounded-lg bg-slate-800/50 hover:bg-slate-800 cursor-pointer transition"
+              >
+                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-xs font-bold shrink-0">
+                  {m.post.userName.split(" ").map(n => n[0]).join("").slice(0,2)}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium">{m.post.userName}</span>
+                    <PlatformBadge platform={m.post.platform} />
+                  </div>
+                  <p className="text-xs text-slate-400 truncate mt-0.5">{m.post.text}</p>
+                  <div className="flex gap-3 mt-1 text-[11px] text-slate-500">
+                    <span>{m.dist}m away</span>
+                    <span>{m.mins} min apart</span>
+                    <span className="text-emerald-400">score {Math.round(m.score)}</span>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    function MapView({ posts, selected, matches, onMarkerClick }) {
+      const mapRef = useRef(null);
+      const mapInstance = useRef(null);
+      const markersRef = useRef([]);
+
+      useEffect(() => {
+        if (!mapRef.current || mapInstance.current) return;
+        const map = L.map(mapRef.current, { zoomControl: false }).setView([41.981, -76.872], 14);
+        L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+          attribution: '&copy; OpenStreetMap &copy; CARTO',
+          maxZoom: 19
+        }).addTo(map);
+        L.control.zoom({ position: "bottomright" }).addTo(map);
+        mapInstance.current = map;
+        return () => { map.remove(); mapInstance.current = null; };
+      }, []);
+
+      useEffect(() => {
+        if (!mapInstance.current) return;
+        markersRef.current.forEach(m => m.remove());
+        markersRef.current = [];
+
+        const matchIds = new Set((matches || []).map(m => m.post.id));
+        posts.forEach(post => {
+          const isSelected = selected && selected.id === post.id;
+          const isMatch = matchIds.has(post.id);
+          const isYou = post.userId === "you";
+
+          const color = isSelected ? "#3b82f6" : isMatch ? "#10b981" : isYou ? "#8b5cf6" : "#64748b";
+          const size = isSelected || isMatch ? 14 : 10;
+
+          const icon = L.divIcon({
+            className: "",
+            html: `<div style="width:${size}px;height:${size}px;background:${color};border:2px solid white;border-radius:50%;box-shadow:0 0 8px ${color}88"></div>`,
+            iconSize: [size, size],
+            iconAnchor: [size/2, size/2]
+          });
+
+          const marker = L.marker([post.lat, post.lng], { icon })
+            .addTo(mapInstance.current)
+            .bindPopup(`<b>${post.userName}</b><br/>${post.place}<br/><small>${formatTime(post.timestamp)}</small>`);
+          marker.on("click", () => onMarkerClick(post));
+          markersRef.current.push(marker);
+        });
+
+        if (selected) {
+          mapInstance.current.panTo([selected.lat, selected.lng], { animate: true });
+        }
+      }, [posts, selected, matches]);
+
+      return <div id="map" ref={mapRef} className="w-full h-full rounded-xl overflow-hidden border border-slate-800" />;
+    }
+
+    // ========== MAIN APP ==========
+    function App() {
+      const [posts] = useState(MOCK_POSTS);
+      const [selected, setSelected] = useState(null);
+      const [filterPlatform, setFilterPlatform] = useState("all");
+      const [showOnlyYou, setShowOnlyYou] = useState(false);
+      const [privacyMode, setPrivacyMode] = useState(true); // location shared only for matches
+
+      const filtered = useMemo(() => {
+        return posts.filter(p => {
+          if (showOnlyYou && p.userId !== "you") return false;
+          if (filterPlatform !== "all" && p.platform !== filterPlatform) return false;
+          return true;
+        }).sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      }, [posts, filterPlatform, showOnlyYou]);
+
+      const matches = useMemo(() => {
+        if (!selected) return [];
+        return findMatches(selected, posts);
+      }, [selected, posts]);
+
+      const yourPosts = posts.filter(p => p.userId === "you");
+      const totalMatches = useMemo(() => {
+        return yourPosts.reduce((acc, p) => acc + findMatches(p, posts).length, 0);
+      }, [posts]);
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          {/* Header */}
+          <header className="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+            <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center font-bold text-lg">C</div>
+                <div>
+                  <h1 className="font-bold text-lg tracking-tight">ChronoLink</h1>
+                  <p className="text-[11px] text-slate-500 -mt-0.5">Developer: Bryant Smith</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-3 text-xs">
+                <span className="hidden sm:inline text-slate-500">{totalMatches} total overlaps detected</span>
+                <button 
+                  onClick={() => setPrivacyMode(!privacyMode)}
+                  className={`px-3 py-1.5 rounded-lg border transition ${privacyMode ? "border-emerald-600/50 bg-emerald-950/40 text-emerald-400" : "border-slate-700 text-slate-400"}`}
+                >
+                  {privacyMode ? "🔒 Privacy On" : "📍 Location Open"}
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main className="flex-1 max-w-7xl mx-auto w-full px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            {/* Left: Filters + Timeline */}
+            <section className="lg:col-span-4 flex flex-col gap-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4">
+                <h2 className="text-sm font-semibold mb-3">Connected feeds</h2>
+                <div className="flex flex-wrap gap-2 mb-3">
+                  <button onClick={() => setFilterPlatform("all")}
+                    className={`px-2.5 py-1 rounded-lg text-xs border transition ${filterPlatform==="all" ? "bg-blue-600 border-blue-500" : "border-slate-700 hover:border-slate-500"}`}>
+                    All
+                  </button>
+                  {Object.entries(PLATFORMS).map(([k, v]) => (
+                    <button key={k} onClick={() => setFilterPlatform(k)}
+                      className={`px-2.5 py-1 rounded-lg text-xs border transition flex items-center gap-1 ${filterPlatform===k ? "bg-blue-600 border-blue-500" : "border-slate-700 hover:border-slate-500"}`}>
+                      <span className={`w-4 h-4 rounded-full flex items-center justify-center text-[10px] ${v.color}`}>{v.icon}</span>
+                      {v.name}
+                    </button>
+                  ))}
+                </div>
+                <label className="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+                  <input type="checkbox" checked={showOnlyYou} onChange={e => setShowOnlyYou(e.target.checked)} className="rounded" />
+                  Show only my posts
+                </label>
+              </div>
+
+              <div className="flex-1 space-y-3 overflow-y-auto max-h-[70vh] pr-1">
+                <h2 className="text-sm font-semibold text-slate-400 sticky top-0 bg-slate-950 py-1">Timeline</h2>
+                {filtered.map(post => (
+                  <PostCard 
+                    key={post.id} 
+                    post={post} 
+                    isYou={post.userId === "you"}
+                    selected={selected?.id === post.id}
+                    onSelect={setSelected}
+                    matches={post.userId === "you" ? findMatches(post, posts) : null}
+                  />
+                ))}
+              </div>
+            </section>
+
+            {/* Center: Map */}
+            <section className="lg:col-span-5 flex flex-col gap-4">
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-3 flex-1 min-h-[380px]">
+                <div className="flex items-center justify-between mb-2 px-1">
+                  <h2 className="text-sm font-semibold">Shared space</h2>
+                  <span className="text-[11px] text-slate-500">Purple = you · Green = match · Blue = selected</span>
+                </div>
+                <div className="h-[calc(100%-28px)]">
+                  <MapView 
+                    posts={filtered} 
+                    selected={selected} 
+                    matches={matches}
+                    onMarkerClick={setSelected}
+                  />
+                </div>
+              </div>
+            </section>
+
+            {/* Right: Matches + Info */}
+            <section className="lg:col-span-3 flex flex-col gap-4">
+              <MatchPanel 
+                selected={selected} 
+                matches={matches} 
+                onSelectMatch={setSelected}
+              />
+
+              <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 text-xs text-slate-400 space-y-2">
+                <h3 className="font-semibold text-slate-200 text-sm">How matching works</h3>
+                <p>• Distance ≤ 800 m</p>
+                <p>• Time window ≤ 90 minutes</p>
+                <p>• Shared activity tags increase score</p>
+                <p className="pt-2 text-slate-500">This is a working prototype with mock multi-platform data. Real OAuth connectors + live location would plug into the same matching engine.</p>
+                <p className="text-slate-600 pt-1">© 2026 ChronoLink · Developer: Bryant Smith</p>
+              </div>
+            </section>
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChronoLink — Connect people through shared time & place</title>
+  <meta name="description" content="ChronoLink links social timelines by where people were and what they were doing. Discover real-world overlaps. Built for individuals and available for developers to license or acquire." />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .gradient-text { background: linear-gradient(135deg, #60a5fa, #a78bfa, #f472b6); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero-glow { box-shadow: 0 0 80px rgba(59, 130, 246, 0.25); }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 antialiased">
+
+  <!-- Nav -->
+  <nav class="border-b border-slate-800/80 bg-slate-950/90 backdrop-blur sticky top-0 z-50">
+    <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center font-bold text-sm">C</div>
+        <span class="font-semibold tracking-tight">ChronoLink</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-6 text-sm text-slate-400">
+        <a href="#product" class="hover:text-white transition">Product</a>
+        <a href="#how" class="hover:text-white transition">How it works</a>
+        <a href="#developers" class="hover:text-white transition">For Developers</a>
+        <a href="#contact" class="hover:text-white transition">Contact</a>
+      </div>
+      <a href="#developers" class="text-sm bg-blue-600 hover:bg-blue-500 px-3.5 py-1.5 rounded-lg font-medium transition">License / Buy</a>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-blue-900/20 via-slate-950 to-slate-950"></div>
+    <div class="max-w-6xl mx-auto px-4 pt-20 pb-24 relative">
+      <div class="max-w-3xl">
+        <div class="inline-flex items-center gap-2 text-xs font-medium text-blue-300 bg-blue-950/50 border border-blue-800/50 rounded-full px-3 py-1 mb-6">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+          Early access · Privacy-first location matching
+        </div>
+        <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight leading-[1.1] mb-6">
+          Connect timelines by<br/>
+          <span class="gradient-text">where & when</span> it happened
+        </h1>
+        <p class="text-lg text-slate-400 max-w-xl mb-8 leading-relaxed">
+          ChronoLink links posts across social platforms by real-world location and time. 
+          Discover people who were near the same place, doing related things, at overlapping moments — with full control over what you share.
+        </p>
+        <div class="flex flex-wrap gap-3">
+          <a href="index.html" class="inline-flex items-center gap-2 bg-white text-slate-900 font-semibold px-5 py-2.5 rounded-xl hover:bg-slate-100 transition">
+            Try the live prototype
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/></svg>
+          </a>
+          <a href="#developers" class="inline-flex items-center gap-2 border border-slate-700 hover:border-slate-500 px-5 py-2.5 rounded-xl transition text-slate-300">
+            Developers & licensing
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Product -->
+  <section id="product" class="border-t border-slate-800/80 py-20">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-2">What ChronoLink does</h2>
+      <p class="text-slate-400 mb-10 max-w-2xl">A unified view of social activity grounded in the physical world — not just who posted, but where and when the moment happened.</p>
+      
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+          <div class="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 mb-4 text-xl">📍</div>
+          <h3 class="font-semibold mb-2">Location + time matching</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Posts are scored by geographic proximity and temporal overlap. Shared activity tags raise the relevance score so real coincidences surface first.</p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+          <div class="w-10 h-10 rounded-xl bg-violet-500/10 flex items-center justify-center text-violet-400 mb-4 text-xl">🔗</div>
+          <h3 class="font-semibold mb-2">Cross-platform timelines</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Bring moments from multiple networks into one chronological view. Designed so real API connectors can plug into the same matching engine.</p>
+        </div>
+        <div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-6">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 mb-4 text-xl">🔒</div>
+          <h3 class="font-semibold mb-2">Privacy by design</h3>
+          <p class="text-sm text-slate-400 leading-relaxed">Location is opt-in. Matching only happens with explicit consent. Users control radius, time window, and who can discover them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="border-t border-slate-800/80 py-20 bg-slate-900/30">
+    <div class="max-w-6xl mx-auto px-4">
+      <h2 class="text-2xl font-bold mb-10">How matching works</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 text-sm">
+        <div class="space-y-2">
+          <div class="text-3xl font-bold text-blue-400">01</div>
+          <h3 class="font-medium">Capture moment</h3>
+          <p class="text-slate-400">Post (or import) with timestamp, optional precise location, and activity tags.</p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-3xl font-bold text-blue-400">02</div>
+          <h3 class="font-medium">Score proximity</h3>
+          <p class="text-slate-400">Distance ≤ configurable radius (default 800 m) and time window (default 90 min).</p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-3xl font-bold text-blue-400">03</div>
+          <h3 class="font-medium">Boost by activity</h3>
+          <p class="text-slate-400">Shared tags (coffee, coding, hike…) increase relevance so meaningful overlaps rank higher.</p>
+        </div>
+        <div class="space-y-2">
+          <div class="text-3xl font-bold text-blue-400">04</div>
+          <h3 class="font-medium">Surface & control</h3>
+          <p class="text-slate-400">See matches on map and timeline. Every discovery respects privacy settings.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- For Developers / Sell -->
+  <section id="developers" class="border-t border-slate-800/80 py-20">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="flex flex-col lg:flex-row gap-12 items-start">
+        <div class="lg:w-1/2">
+          <div class="inline-flex items-center gap-2 text-xs font-medium text-amber-300 bg-amber-950/40 border border-amber-800/40 rounded-full px-3 py-1 mb-4">
+            Open for acquisition & licensing
+          </div>
+          <h2 class="text-3xl font-bold mb-4">For developers & teams</h2>
+          <p class="text-slate-400 mb-6 leading-relaxed">
+            ChronoLink is available for commercial licensing, white-label use, or full acquisition. 
+            The core matching engine, data model, and prototype UI are ready to be extended with real platform connectors, your own branding, and production infrastructure.
+          </p>
+          <ul class="space-y-3 text-sm text-slate-300 mb-8">
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Matching engine (geo + time + activity scoring)</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Cross-platform timeline data model</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Interactive map + discovery UI</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Privacy controls architecture</li>
+            <li class="flex gap-2"><span class="text-emerald-400">✓</span> Developer-friendly structure for real OAuth adapters</li>
+          </ul>
+        </div>
+
+        <div class="lg:w-1/2 w-full space-y-4">
+          <!-- License option -->
+          <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6 hover:border-blue-600/50 transition">
+            <div class="flex justify-between items-start mb-3">
+              <h3 class="font-semibold text-lg">Commercial License</h3>
+              <span class="text-xs bg-slate-800 px-2 py-1 rounded">Ongoing</span>
+            </div>
+            <p class="text-sm text-slate-400 mb-4">Use the matching engine and UI patterns in your own product. Includes source, documentation, and reasonable support.</p>
+            <p class="text-2xl font-bold mb-1">Custom quote</p>
+            <p class="text-xs text-slate-500 mb-4">Based on usage, seats, and distribution rights</p>
+            <a href="#contact" class="block text-center bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-xl transition text-sm">Request license terms</a>
+          </div>
+
+          <!-- Acquisition -->
+          <div class="bg-gradient-to-br from-slate-900 to-slate-900 border border-violet-700/40 rounded-2xl p-6">
+            <div class="flex justify-between items-start mb-3">
+              <h3 class="font-semibold text-lg">Full Acquisition</h3>
+              <span class="text-xs bg-violet-900/50 text-violet-300 px-2 py-1 rounded">One-time</span>
+            </div>
+            <p class="text-sm text-slate-400 mb-4">Buy the complete ChronoLink IP, name, prototype, design system, and future roadmap. Ideal for teams that want to own the category.</p>
+            <p class="text-2xl font-bold mb-1">Negotiable</p>
+            <p class="text-xs text-slate-500 mb-4">Serious inquiries only · NDA available</p>
+            <a href="#contact" class="block text-center bg-violet-600 hover:bg-violet-500 text-white font-medium py-2.5 rounded-xl transition text-sm">Discuss acquisition</a>
+          </div>
+
+          <!-- White label -->
+          <div class="bg-slate-900 border border-slate-700 rounded-2xl p-6">
+            <h3 class="font-semibold mb-2">White-label / Embedded</h3>
+            <p class="text-sm text-slate-400 mb-3">Embed ChronoLink matching inside your existing social, travel, events, or community product under your brand.</p>
+            <a href="#contact" class="text-sm text-blue-400 hover:text-blue-300">Talk about integration →</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact / CTA -->
+  <section id="contact" class="border-t border-slate-800/80 py-20 bg-slate-900/40">
+    <div class="max-w-2xl mx-auto px-4 text-center">
+      <h2 class="text-2xl font-bold mb-3">Ready to talk?</h2>
+      <p class="text-slate-400 mb-8">Whether you want early access, a commercial license, white-label integration, or to acquire ChronoLink outright — reach out.</p>
+      
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-left space-y-4">
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Your name / company</label>
+          <input type="text" placeholder="Name or company" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Email</label>
+          <input type="email" placeholder="you@company.com" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Interest</label>
+          <select class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500">
+            <option>Early access / waitlist</option>
+            <option>Commercial license</option>
+            <option>White-label / embed</option>
+            <option>Full acquisition discussion</option>
+            <option>Partnership / other</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-500 mb-1">Message</label>
+          <textarea rows="3" placeholder="Tell us briefly what you’re looking for…" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+        <button class="w-full bg-blue-600 hover:bg-blue-500 text-white font-medium py-2.5 rounded-xl transition text-sm">
+          Send inquiry
+        </button>
+        <p class="text-[11px] text-slate-600 text-center">This is a static prototype form. In production it would post to your backend or email. For now, contact the developer directly.</p>
+      </div>
+
+      <p class="mt-8 text-sm text-slate-500">
+        Developer & owner: <strong class="text-slate-300">Bryant Smith</strong><br/>
+        ChronoLink © 2026
+      </p>
+    </div>
+  </section>
+
+  <footer class="border-t border-slate-800/80 py-8">
+    <div class="max-w-6xl mx-auto px-4 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-slate-600">
+      <div class="flex items-center gap-2">
+        <div class="w-5 h-5 rounded bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center text-[10px] font-bold text-white">C</div>
+        ChronoLink
+      </div>
+      <div class="flex gap-6">
+        <a href="index.html" class="hover:text-slate-400">Live prototype</a>
+        <a href="#developers" class="hover:text-slate-400">Licensing</a>
+        <a href="#contact" class="hover:text-slate-400">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
